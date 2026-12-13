@@ -1,0 +1,186 @@
+% Compiles with pdfLaTeX. The only external input is discordance.pdf.
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,booktabs,graphicx,xcolor,fancyhdr}
+\usepackage[inner=25mm,outer=25mm,top=26mm,bottom=24mm,headheight=16pt,headsep=16pt,footskip=28pt]{geometry}
+\definecolor{ink}{HTML}{152C41}
+\definecolor{sea}{HTML}{11665F}
+\definecolor{soft}{HTML}{476378}
+\definecolor{linegray}{HTML}{B7CBD1}
+\usepackage[colorlinks=true,urlcolor=sea,linkcolor=sea,citecolor=sea]{hyperref}
+\hypersetup{pdftitle={What Can Aggregate LLM Scores Tell Us About Paired Tests?},pdfauthor={Shokou},pdfsubject={Sharp bounds for paired evaluation from reported counts},pdfkeywords={LLM evaluation, McNemar test, partial identification, paired data}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\bfseries\color{sea}SHOKOU\hspace{8pt}\textcolor{linegray}{/}\hspace{8pt}\textcolor{soft}{RESEARCH NOTE}}
+\fancyhead[R]{\sffamily\small\color{soft}LLM EVALUATION\enspace\textbar\enspace DEC 2026}
+\fancyfoot[L]{\sffamily\footnotesize\color{soft}\href{https://github.com/ShokouP/LLM-Evaluation-Paired-Results}{Data and code on GitHub}\hspace{8pt}\textcolor{linegray}{/}\hspace{8pt}Version 1.0.0}
+\fancyfoot[R]{\sffamily\small\bfseries\color{ink}\thepage}
+\renewcommand{\headrule}{\color{linegray}\hrule height .45pt\relax}
+\renewcommand{\footrulewidth}{0pt}
+\setlength{\parskip}{5.2pt}
+\setlength{\parindent}{0pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\renewcommand{\arraystretch}{1.15}
+\newcommand{\heading}[1]{\par\noindent{\sffamily\bfseries\fontsize{19}{22}\selectfont\color{ink}#1\par}\vspace{2pt}}
+\newcommand{\subhead}[1]{\par\addvspace{7pt}{\sffamily\bfseries\large\color{sea}#1\par}\nobreak}
+\newcommand{\key}[1]{{\sffamily\bfseries\color{sea}#1}}
+\newcommand{\smallnote}[1]{\par{\small\color{soft}#1\par}}
+\newcommand{\tstart}{\par\begingroup\centering\small\setlength{\tabcolsep}{4.6pt}}
+\newcommand{\tend}{\par\endgroup}
+\newcommand{\src}[2]{\href{#1}{#2}}
+\raggedbottom
+\begin{document}
+\color{ink}
+{\sffamily\bfseries\fontsize{25}{28}\selectfont What Can Aggregate LLM Scores\\Tell Us About Paired Tests?\par}
+{\sffamily\large\color{sea}Shokou\hspace{11pt}\textcolor{linegray}{/}\hspace{11pt}\textcolor{soft}{13 December 2026}\par}
+\vspace{4pt}
+
+\key{Abstract.} On a common benchmark, two methods can differ by eight correct answers whether they disagree on eight items or on fifty-four. Those cases lead to different paired tests. We derive the exact set of attainable two-sided McNemar values from reported binary counts, including the repairs and regressions of methods sharing an initial answer. In one self-correction table, the reported columns settle three of six comparisons at the 5\% threshold. In a separate text-to-SQL table, hiding the paired counts leaves nine of sixteen decisions unresolved. We give a reporting rule for these cases and show why leave-one-image-out results raise a different question about joint failures.
+
+\subhead{One published table, two possible decisions}
+Yin et al.\ [1, Table 13] start four correction methods from the same set of GPT-5.2 answers on the 198 items of GPQA Diamond. The reported initial accuracy of 75.3\% identifies 149 correct and 49 incorrect answers. We compare the final binary outcomes of the methods on each item. A repair changes an incorrect answer to a correct one. A regression turns an initially correct answer into an incorrect one.
+
+\tstart
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+\textbf{Correction method} & \textbf{Repairs} & \textbf{Regressions} & \textbf{Final correct}\\
+\midrule
+DISC &18&10&157\\
+Self-Refine &13&13&149\\
+CoVe &17&28&138\\
+CoVe with DISC prompts &19&35&133\\
+\bottomrule
+\end{tabular*}
+\tend
+
+If all 13 Self-Refine repairs are among the 18 DISC repairs and all 10 DISC regressions are among the 13 Self-Refine regressions, DISC wins eight items and loses none. Disjoint repair sets and disjoint regression sets give 31 wins and 23 losses. Both arrangements preserve every count above.
+
+\includegraphics[width=\linewidth]{discordance.pdf}
+\smallnote{\textbf{Figure 1.} Each dot represents a feasible disagreement count for DISC versus Self-Refine. The dashed line marks 0.05. These are reconstructed possibilities from reported counts. The columns leave \(p\) anywhere from 0.0078125 to 0.34089 on this discrete set.}
+\newpage
+\heading{Which disagreements are possible?}
+
+A change in the overlap of the two success sets leaves both totals fixed. Each extra shared success removes two disagreements. This determines the spacing of all feasible paired tests.
+
+\subhead{Counting within strata}
+Suppose a stratum contains \(n\) items, and two sets \(A,B\) have sizes \(a,b\). For final scores take the sets of correct items. For a shared initial answer, split the items into initially wrong and initially correct strata. In the first stratum use the two repair sets, in the second use the two regression sets. In either case the final outcomes differ precisely on the symmetric difference.
+
+Writing \(z=|A\cap B|\), nonnegativity of the four cells gives
+\[
+  \max(0,a+b-n)\le z\le\min(a,b), \qquad h=a+b-2z.
+\]
+Every integer in this range for \(z\) is feasible. Allocate \(z\) items to both sets, \(a-z\) to \(A\) alone, \(b-z\) to \(B\) alone and the remaining \(n-a-b+z\) to neither. Thus the attainable counts are exactly
+\begin{equation}
+  h\in\{L,L+2,\ldots,U\},\qquad L=|a-b|,\quad U=\min(a+b,2n-a-b).
+\end{equation}
+For disjoint strata with no additional constraints, the choices of intersections are independent. Sums of integer intervals fill the entire interval between the sums of their endpoints. The total disagreement \(H\) therefore runs from \(\sum_s L_s\) to \(\sum_s U_s\) in steps of two.
+
+\subhead{From disagreement to a sharp test range}
+Let \(g\) be the absolute difference in final correct counts. Among the \(H\) disagreements, the smaller side has \(k=(H-g)/2\) wins. Under the conditional null of independent fair win directions, the two-sided exact McNemar value [2] is
+\begin{equation}
+ p(H,g)=\min\left\{1,\ 2^{1-H}\sum_{i=0}^{k}\binom{H}{i}\right\}.
+\end{equation}
+For \(g=0\) or \(1\), the value is one, including our convention at \(H=0\). For \(g\ge2\) the cap is inactive. Write \(F_H(t)\) for the cumulative probability through \(t\) in \(H\) fair trials. Conditioning on two more trials yields
+\[
+ F_{H+2}(k+1)=\tfrac14 F_H(k+1)+\tfrac12 F_H(k)+\tfrac14 F_H(k-1).
+\]
+Subtracting \(F_H(k)\) and doubling gives
+\begin{equation}
+ p(H+2,g)-p(H,g)=2^{-H-1}\left[\binom{H}{k+1}-\binom{H}{k}\right]>0,
+\end{equation}
+since \(k\le (H-2)/2\). The two endpoint tests are therefore sharp. The interior is discrete. The range describes missing overlap information at fixed counts. Sampling uncertainty is a separate question.
+
+\smallnote{\textbf{Scope.} Shared initial answers are required for the repair/regression split. Clustered items may invalidate the fair independent sign model even when the counting argument is exact. The comparisons here are individual tests without a multiplicity correction.}
+\newpage
+\heading{When the extra columns matter}
+
+The same initial responses constrain how far two methods can disagree. This information can determine a test decision even when the two final scores leave it open.
+
+\subhead{A comparison settled by shared initial answers}
+For DISC versus CoVe the gap is 19. With final counts alone the largest possible disagreement is \(\min(157+138,396-157-138)=101\). The two methods have only 35 repairs and 38 regressions between them. That lowers the largest feasible disagreement to 73, so the upper endpoint drops below 0.05.
+
+\tstart
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrl@{}}
+\toprule
+& & \multicolumn{1}{c}{Totals} & \multicolumn{3}{c}{With initial strata} & \\
+\cmidrule(lr){3-3}\cmidrule(lr){4-6}
+\textbf{Pair} & \(g\) & \(p_{\max}\) & \(H\) & \(p_{\min}\) & \(p_{\max}\) & \textbf{At 0.05}\\
+\midrule
+DISC / Self-Refine &8&0.46079&8 to 54&0.00781&0.34089&Depends\\
+DISC / CoVe &19&0.07276&19 to 73&\(3.81\cdot10^{-6}\)&0.03442&Below\\
+DISC / Swap &24&0.02502&26 to 82&\(8.05\cdot10^{-7}\)&0.01064&Below\\
+Self-Refine / CoVe &11&0.32796&19 to 71&0.01921&0.23510&Depends\\
+Self-Refine / Swap &16&0.15976&28 to 80&0.00372&0.09291&Depends\\
+CoVe / Swap &5&0.72067&9 to 99&0.17969&0.68789&Never below\\
+\bottomrule
+\end{tabular*}
+\tend
+\smallnote{\textbf{Table 1.} Swap is CoVe with DISC prompts. All values come from our reconstruction. Each pair can attain its own endpoints. One joint assignment across the four methods need not realize all six extremes simultaneously.}
+
+For DISC versus Self-Refine, the gap is eight. Restricting \(H\) to the 24 feasible even counts still allows both decisions. At \(H=12\) the split is \(10\) to \(2\), giving \(p=0.03857\). At \(H=14\) the split is \(11\) to \(3\), giving \(p=0.05737\). With exact totals, reporting \(H\) alone recovers the test. For a single prespecified decision, even the indicator \(H\le12\) suffices in this example.
+
+\subhead{Hiding and restoring the paired counts}
+Chermsirivatana and MacCormick [3, Table 2] report beam search versus sampling with voting on 1,034 Spider examples. We first use only the sample size and the two accuracies rounded to three decimals. For a displayed score \(r/1000\), enumerate all integer counts \(x\) satisfying \(|1000x-1034r|\le517\), allowing both ties. Take the union of the feasible tests across count pairs. We then recover \(H\) and \(g\) from the two published exclusive win columns.
+
+\tstart
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+\textbf{From rounded scores} & \textbf{Rows} & \textbf{Restored \(p<0.05\)} & \textbf{Restored \(p\ge0.05\)}\\
+\midrule
+All below 0.05 &4&4&0\\
+Depends on overlap &9&8&1\\
+All at least 0.05 &3&0&3\\
+\bottomrule
+\end{tabular*}
+\tend
+\smallnote{\textbf{Table 2.} All sixteen restored values lie inside their predicted ranges. This is a consistency check on one published table. It gives no estimate of how often other articles omit decisive information.}
+
+The 7B model at width 8 illustrates why the nine ambiguous rows matter. From the rounded accuracies 0.654 and 0.640 alone, both decisions are feasible. The restored counts give 65 beam-only wins and 51 sampling-only wins. With \(H=116\) and \(g=14\), the exact value is 0.22727. This is the sole ambiguous row that ends above the threshold.
+
+\newpage
+\heading{When one paired count is insufficient}
+
+An image can matter on average without being needed on every item. Asking which items fail under every single-image omission requires the overlap of multiple failure sets.
+
+\subhead{A leave-one-image-out example}
+In MI-MMSearch [4, Table 3], let \(F\) denote a correct full-input answer and \(A_i\) a correct answer with only position \(i\) blank. Use the printed percentages as probability margins \(f=P(F)\) and \(a_i=P(A_i)\). The table also reports individual paired tests. For the following calculation we deliberately use only the accuracy columns. No integer counts are inferred from rounded percentages.
+
+The event of interest is \(F\setminus\bigcup_i A_i\). If its probability is \(J\), the sharp bounds are
+\[
+  \max\bigl(0,f-\textstyle\sum_i a_i\bigr)
+  \ \le\ J\ \le\ \min\bigl(f,1-\max_i a_i\bigr).
+\]
+To attain the lower bound, cover as much of \(F\) as possible with disjoint parts of the \(A_i\), allowing overlap once \(F\) is covered. To attain the upper bound, nest the \(A_i\) and fill the complement of \(F\) first. These constructions operate on freely divisible probability mass.
+
+\tstart
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrl@{}}
+\toprule
+\textbf{Inputs} & \(f\) & \textbf{One omission at a time} & \(\boldsymbol{J}\) & \(\boldsymbol{J/f}\)\\
+\midrule
+Two images &70.13&34.0, 30.7&5.43 to 66.00&7.74 to 94.11\\
+Three images &63.91&28.7, 34.7, 29.7&0 to 63.91&0 to 100\\
+\bottomrule
+\end{tabular*}
+\tend
+\smallnote{\textbf{Table 3.} All entries are percentages. \(J/f\) conditions on full-input success. Retrieval and sampling can affect each outcome. The calculation concerns joint behavior under the test protocol.}
+
+Even knowing each \(d_i=P(F\setminus A_i)\) would leave the intersection open in general. Inside \(F\), the same union argument gives
+\[
+ \max\bigl(0,\textstyle\sum_i d_i-(m-1)f\bigr)\ \le J\le\ \min_i d_i
+\]
+for \(m\) omissions. The direct reporting fix is a count of full-input successes followed by failure in every single-omission run, with a common item identifier.
+
+\subhead{What remains open}
+Paired NLP evaluation [5] and robust inference across admissible matches [6] provide precedents. A useful next test is to hold out entire papers with item-level results, hide successive columns, and measure how often a decision becomes identifiable when a single count is restored. The present examples establish feasibility. They do not establish field-wide prevalence or priority.
+
+{\footnotesize\color{soft}
+\setlength{\parskip}{2pt}
+\key{Sources and table locations}\par
+[1] Yin, Ken and Stremmel (2026). \src{https://arxiv.org/html/2606.21724v1\#A10}{Denoising Iterative Self-Correction}, Appendix J, Table 13.\par
+[2] Statsmodels. \src{https://www.statsmodels.org/stable/generated/statsmodels.stats.contingency_tables.mcnemar.html}{McNemar's test of homogeneity}, exact binomial option.\par
+[3] Chermsirivatana and MacCormick (2026). \src{https://arxiv.org/pdf/2608.25761v1\#page=6}{Beam Search, Self-Consistency, and the Limits of Inference-Time Scaling for Grammar-Constrained Text-to-SQL in Small Language Models}, Table 2.\par
+[4] Narayan et al.\ (2026). \src{https://arxiv.org/pdf/2612.17347v1\#page=9}{MI-MMSearch}, Table 3, p.~9.\par
+[5] Peyrard et al.\ (2021). \src{https://aclanthology.org/2021.acl-long.179/}{Better than Average: Paired Evaluation of NLP systems}. ACL-IJCNLP.\par
+[6] Morucci, Noor-E-Alam and Rudin (2022). \src{https://arxiv.org/abs/1812.02227v4}{A robust approach to quantifying uncertainty in matching problems of causal inference}.\par
+}
+\end{document}

@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "Please cite the version of this research note that you used."
+title: "What Can Aggregate LLM Scores Tell Us About Paired Tests?"
+authors:
+  - family-names: Shokou
+version: 1.0.0
+date-released: 2026-12-13
+repository-code: "https://github.com/ShokouP/LLM-Evaluation-Paired-Results"
+url: "https://github.com/ShokouP/LLM-Evaluation-Paired-Results/releases/tag/v1.0.0"
+keywords:
+  - language model evaluation
+  - paired comparisons
+  - McNemar test
+  - partial identification
+preferred-citation:
+  type: report
+  title: "What Can Aggregate LLM Scores Tell Us About Paired Tests?"
+  authors:
+    - family-names: Shokou
+  year: 2026
+  version: 1.0.0
+  url: "https://github.com/ShokouP/LLM-Evaluation-Paired-Results/releases/tag/v1.0.0"

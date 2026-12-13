@@ -1,0 +1,7 @@
+﻿A,B,repair_A,damage_A,repair_B,damage_B,final_A,final_B,difference,H_min,H_max,p_min,p_max,status,unstratified_H_min,unstratified_H_max,unstratified_p_min,unstratified_p_max,unstratified_status
+DISC,Self-Refine,18,10,13,13,157,149,8,8,54,0.0078125,0.34089094122,depends on overlap,8,90,0.0078125,0.460792472719,depends on overlap
+DISC,CoVe,18,10,17,28,157,138,19,19,73,3.81469726562e-06,0.0344159136682,all below 0.05,19,101,3.81469726562e-06,0.0727570068775,depends on overlap
+DISC,CoVe+DISC prompts,18,10,19,35,157,133,24,26,82,8.04662704468e-07,0.0106374878781,all below 0.05,24,106,1.19209289551e-07,0.0250213499919,all below 0.05
+Self-Refine,CoVe,13,13,17,28,149,138,11,19,71,0.0192108154297,0.235097562408,depends on overlap,11,109,0.0009765625,0.338185412197,depends on overlap
+Self-Refine,CoVe+DISC prompts,13,13,19,35,149,133,16,28,80,0.00371916592121,0.0929118822205,depends on overlap,16,114,3.0517578125e-05,0.159761507785,depends on overlap
+CoVe,CoVe+DISC prompts,17,28,19,35,138,133,5,9,99,0.1796875,0.68788534358,none below 0.05,5,125,0.0625,0.720672516113,none below 0.05
