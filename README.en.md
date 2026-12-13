@@ -8,6 +8,10 @@ Two methods answer the same 198 questions. The first gets eight more correct. If
 
 ![All 24 feasible disagreement counts. The p-value crosses 0.05 between 12 and 14 disagreements.](paper/discordance.png)
 
+## Can I compare LLM benchmark scores without per-item predictions?
+
+For two binary outcomes on the same items, look for the number of disagreements. With a shared initial answer, separate repair and regression totals can bound that missing count. [Inspect the feasible tables](results/possible_pairs.csv) or [check the derivation](https://shokoup.github.io/LLM-Papers-Math-and-Evaluation/mcnemar-aggregate-scores.html). For repeated prompts or clustered tasks, check the independence assumption before choosing the test.
+
 ## What the published columns determine
 
 | Published inputs | What can be inferred |
